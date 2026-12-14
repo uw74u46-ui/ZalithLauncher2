@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        arch: ["all", "arm", "arm64", "x86", "x86_64"]
+        arch: ["arm64"]
       fail-fast: false
 
     env:
@@ -40,6 +40,22 @@ jobs:
         uses: actions/checkout@v6
         with:
           submodules: recursive
+
+      - name: Apply DLS patch
+        run: |
+          if [ -f patch.zip ]; then
+            unzip -oq patch.zip -d .
+            echo "applied patch.zip"
+          fi
+
+      - name: Fetch dls.jar from release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ZalithLauncher/src/main/assets
+          gh release download dls --repo "${{ github.repository }}" \
+            --pattern "dls-1.0-SNAPSHOT.jar" --output ZalithLauncher/src/main/assets/dls.jar
+          ls -l ZalithLauncher/src/main/assets/dls.jar
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
